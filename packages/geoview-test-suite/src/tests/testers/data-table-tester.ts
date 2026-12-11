@@ -807,7 +807,7 @@ export class DataTableTester extends GVAbstractTester {
     );
     test.addStep('Focusing and activating the first row zoom button...');
     // Run All hides the map tab. Only the visible table can exercise keyboard focus.
-    const canCheckFocus = zoomButton.getClientRects().length > 0;
+    const canCheckFocus = zoomButton.checkVisibility({ visibilityProperty: true });
     zoomButton.focus({ focusVisible: true });
     zoomButton.click();
     const highlightEvent = await highlightPromise;

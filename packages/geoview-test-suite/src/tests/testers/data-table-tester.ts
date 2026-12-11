@@ -806,7 +806,9 @@ export class DataTableTester extends GVAbstractTester {
       (event) => event.operation === 'added' && event.feature !== 'all' && Boolean(event.feature.uid)
     );
     test.addStep('Focusing and activating the first row zoom button...');
-    zoomButton.focus();
+    // Run All hides the map tab. Only the visible table can exercise keyboard focus.
+    const canCheckFocus = zoomButton.getClientRects().length > 0;
+    zoomButton.focus({ focusVisible: true });
     zoomButton.click();
     const highlightEvent = await highlightPromise;
     if (highlightEvent.feature === 'all' || !highlightEvent.feature.uid) {
@@ -826,8 +828,11 @@ export class DataTableTester extends GVAbstractTester {
     );
 
     const rowButton = DomHelper.DataTable.getFirstRowZoomButton(this.getMapId());
-    if (!rowButton?.matches(':focus') || rowButton.getAttribute('aria-disabled') !== 'true' || rowButton.disabled) {
-      throw new Error('The zoomed row action must keep keyboard focus and expose its unavailable state.');
+    if (!rowButton || rowButton.getAttribute('aria-disabled') !== 'true' || rowButton.disabled) {
+      throw new Error('The zoomed row action must expose its unavailable state and stay focusable.');
+    }
+    if (canCheckFocus && !rowButton.matches(':focus')) {
+      throw new Error('The visible zoomed row action must retain keyboard focus.');
     }
 
     return { highlightShown, highlightRemaining };

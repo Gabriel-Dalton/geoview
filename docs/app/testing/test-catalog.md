@@ -928,6 +928,8 @@ its expected error. Finalizers restore the host width, map target, and usable vi
 [↑ Back to top](#table-of-contents)
 
 **Suite:** `suite-data-table` · **File:** `tests/suites/suite-data-table.ts` · **Tester:** `DataTableTester` (`tests/testers/data-table-tester.ts`)
+
+The GeoJSON row-zoom check verifies that the completed action retains focus and exposes its unavailable state.
 **Execution:** Sequential · **Guard:** `data-table` must be in `footerBar.tabs.core`
 
 | Method                                             | Type | Description                                                                                                                                                                                                                              |

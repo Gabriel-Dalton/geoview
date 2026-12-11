@@ -712,7 +712,7 @@ Les trois premières colonnes du tableau de données sont **Icône**, **Zoom** e
 En plus de parcourir les données, vous pouvez :
 
 - Accéder à la vue modale détaillée d'un élément en cliquant sur l'icône de détails <img src="{{assetsURL}}/img/guide/sidebar/details_30.svg" alt="Une icône représentant la fonction Détails" />.
-- Zoomer sur la carte à l'emplacement de l'élément (sans zoomer plus près que 1:10 000) en cliquant sur l'icône de zoom <img src="{{assetsURL}}/img/guide/datatable/zoom.svg" alt="Une icône représentant la fonction Zoom" />.
+- Zoomer sur la carte à l'emplacement de l'élément (sans zoomer plus près que 1:10 000) en cliquant sur l'icône de zoom <img src="{{assetsURL}}/img/guide/datatable/zoom.svg" alt="Une icône représentant la fonction Zoom" />. Après un zoom réussi, le bouton de cette ligne reste accessible au clavier et est indisponible tant que la carte conserve cette vue.
 
 Cliquez sur l'icône d'actions <img src="{{assetsURL}}/img/guide/datatable/column_action.svg" alt="Une icône représentant la fonction Actions de colonne" /> à côté du titre de colonne pour voir le menu déroulant des actions de colonne :
 

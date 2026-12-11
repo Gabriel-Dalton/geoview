@@ -966,6 +966,7 @@ export class LayerController extends AbstractMapViewerController {
           this.getMapViewer()
             .getView()
             .animate({ center, resolution: maxResolution, duration }, (complete) => {
+              if (complete && theFitOptions.onViewFitted) theFitOptions.onViewFitted(this.getMapViewer().getView().calculateExtent());
               // Wait for the render after the view animation so callers observe a fully applied map state.
               this.getMapViewer()
                 .waitForRender()

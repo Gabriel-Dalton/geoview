@@ -1335,6 +1335,7 @@ export class MapViewer {
       this.getView().fit(validatedExtent, {
         ...mergedOptions,
         callback: (complete) => {
+          if (complete && mergedOptions.onViewFitted) mergedOptions.onViewFitted(this.getView().calculateExtent());
           // Wait for render before calling back
           // GV.cont Using delay(10) is also an option that would work here, but is more arbitrary depending on the other hooks on things such as map move end.
           this.waitForRender()

@@ -10,7 +10,7 @@ export type TypeZoomButtonState = {
   /** Whether the map still shows the view of the last zoom to the current target (a new click would have no effect). */
   isZoomed: boolean;
   /** Records that the zoom to a target completed; call it once the zoom promise resolved. */
-  markZoomed: (zoomedTargetKey: string) => void;
+  markZoomed: (zoomedTargetKey: string, fittedExtent?: Extent) => void;
 };
 
 /**
@@ -33,16 +33,15 @@ export function useZoomButtonState(targetKey: string): TypeZoomButtonState {
   // State
   const [zoomedView, setZoomedView] = useState<{ targetKey: string; extent: Extent | undefined }>();
 
-  const isZoomed =
-    zoomedView?.targetKey === targetKey && !!zoomedView.extent && !!mapExtent && equals(zoomedView.extent, mapExtent);
+  const isZoomed = zoomedView?.targetKey === targetKey && !!zoomedView.extent && !!mapExtent && equals(zoomedView.extent, mapExtent);
 
   /**
    * Records the view the zoom ended on; the store getter is used because the move end already updated the store
    * when the zoom promise resolves, before this component re-renders with the new extent.
    */
   const markZoomed = useCallback(
-    (zoomedTargetKey: string): void => {
-      setZoomedView({ targetKey: zoomedTargetKey, extent: getStoreMapExtent(mapId) });
+    (zoomedTargetKey: string, fittedExtent?: Extent): void => {
+      setZoomedView({ targetKey: zoomedTargetKey, extent: fittedExtent ?? getStoreMapExtent(mapId) });
     },
     [mapId]
   );

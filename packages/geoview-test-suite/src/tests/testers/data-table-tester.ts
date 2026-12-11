@@ -805,7 +805,8 @@ export class DataTableTester extends GVAbstractTester {
       // Ignore removal notifications and bulk-feature events that cannot identify the highlighted row.
       (event) => event.operation === 'added' && event.feature !== 'all' && Boolean(event.feature.uid)
     );
-    test.addStep('Clicking the first row zoom button...');
+    test.addStep('Focusing and activating the first row zoom button...');
+    zoomButton.focus();
     zoomButton.click();
     const highlightEvent = await highlightPromise;
     if (highlightEvent.feature === 'all' || !highlightEvent.feature.uid) {
@@ -823,6 +824,11 @@ export class DataTableTester extends GVAbstractTester {
     const highlightRemaining = getStoreMapHighlightedFeatures(this.getMapId()).some(
       (highlightedFeature) => highlightedFeature.uid === featureUid
     );
+
+    const rowButton = DomHelper.DataTable.getFirstRowZoomButton(this.getMapId());
+    if (!rowButton?.matches(':focus') || rowButton.getAttribute('aria-disabled') !== 'true' || rowButton.disabled) {
+      throw new Error('The zoomed row action must keep keyboard focus and expose its unavailable state.');
+    }
 
     return { highlightShown, highlightRemaining };
   }

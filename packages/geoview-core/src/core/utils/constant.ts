@@ -1,4 +1,4 @@
-import type { TypeDisplayLanguage } from '@/api/types/map-schema-types';
+import type { Extent, TypeDisplayLanguage } from '@/api/types/map-schema-types';
 import type { FitOptions } from 'ol/View';
 
 /** Repository URL for GitHub. */
@@ -42,7 +42,11 @@ export const OL_ZOOM_FEATURE_MAX_SCALE = 10000;
 export type TypeMapFitPadding = [number, number, number, number];
 
 /** The extended FitOptions for Geoview. */
-export type GVFitOptions = FitOptions & { percentPadding?: [number, number] };
+export type GVFitOptions = FitOptions & {
+  percentPadding?: [number, number];
+  /** Capture the fitted view before waiting for tiles to render. */
+  onViewFitted?: (extent: Extent) => void;
+};
 
 /** Default OpenLayers fit options combining padding, max zoom, and duration. */
 export const DEFAULT_OL_GVFITOPTIONS: GVFitOptions = {

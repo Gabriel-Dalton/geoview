@@ -53,7 +53,8 @@ import { DateMgt } from '@/core/utils/date-mgt';
 import { isImage, linkifyAndSanitizeHtml, containsHtmlTags } from '@/core/utils/utilities';
 import { logger } from '@/core/utils/logger';
 import { createFocusStore, useIsActive, type FocusStore } from '@/core/utils/focus-store';
-import type { TypeFeatureInfoEntry, TypeFieldEntry } from '@/api/types/map-schema-types';
+import { useZoomButtonState } from '@/core/components/common/hooks/use-zoom-button-state';
+import type { Extent, TypeFeatureInfoEntry, TypeFieldEntry } from '@/api/types/map-schema-types';
 import { useFilterRows } from './hooks/useFilterRows';
 import { useGlobalFilter } from './hooks/useGlobalFilter';
 import { useColumnVisibility } from './hooks/useColumnVisibility';
@@ -301,6 +302,10 @@ function DataTable({
   const [columnFilterFns, setColumnFilterFns] = useState<Record<string, string>>(
     datatableSettings[layerPath]?.columnFilterModesRecord || {}
   );
+  const [lastZoomKey, setLastZoomKey] = useState('');
+  const { isZoomed, markZoomed } = useZoomButtonState(lastZoomKey);
+  const zoomedRowKey = isZoomed ? lastZoomKey : undefined;
+  const zoomRequest = useRef(0);
   const filteredFeaturesRef = useRef<TypeFeatureInfoEntry[]>([]);
 
   const dataTableLocalization = language === 'fr' ? MRTLocalizationFR : MRTLocalizationEN;
@@ -788,6 +793,8 @@ function DataTable({
    */
   const zoomToFeature = useCallback(
     async (feature: TypeFeatureInfoEntry): Promise<void> => {
+      const request = ++zoomRequest.current;
+      const isStale = (): boolean => request !== zoomRequest.current;
       // Get the extent if any
       let extent;
       if (featureHasExtent(feature)) {
@@ -809,6 +816,8 @@ function DataTable({
         }
       }
 
+      if (isStale()) return;
+
       // If the extent was found
       if (extent) {
         // Close only the full-width app-bar instance before fitting; footer zooms keep their existing padding.
@@ -818,25 +827,32 @@ function DataTable({
         DomHelper.scrollMapSectionIntoView(mapId);
 
         // Do not measure the closing panel: React may not have committed its closed state yet.
-        layerController
-          .zoomToExtentRestrictedAndHighlight(
-            layerPath,
-            feature,
-            extent,
-            true,
-            containerType === 'appBar' ? undefined : getPanelFitOptions(),
-            true
-          )
-          .catch((error: unknown) => {
-            // Log
-            logger.logPromiseFailed('zoomToExtentRestrictedAndHighlight in zoomToFeature in DataTable', error);
-          });
+        let fittedExtent: Extent | undefined;
+        const complete = await layerController.zoomToExtentRestrictedAndHighlight(
+          layerPath,
+          feature,
+          extent,
+          true,
+          {
+            ...(containerType === 'appBar' ? {} : getPanelFitOptions()),
+            onViewFitted: (viewExtent): void => {
+              fittedExtent = viewExtent;
+            },
+          },
+          true,
+          isStale
+        );
+        if (complete && fittedExtent && !isStale()) {
+          const key = `${layerPath}|${feature.uid ?? feature.featureKey}`;
+          setLastZoomKey(key);
+          markZoomed(key, fittedExtent);
+        }
       } else {
         // Log error
         logger.logError('Cannot zoom to feature, no extent found.');
       }
     },
-    [layerPath, mapId, containerType, uiController, featureHasExtent, featureOidFieldName, layerController, getPanelFitOptions]
+    [layerPath, mapId, containerType, uiController, featureHasExtent, featureOidFieldName, layerController, getPanelFitOptions, markZoomed]
   );
 
   /**
@@ -846,7 +862,7 @@ function DataTable({
     (event: React.MouseEvent<HTMLButtonElement>): void => {
       const index = Number(event.currentTarget.dataset.featureIndex);
       const feature = filteredFeaturesRef.current[index];
-      if (feature) {
+      if (feature && event.currentTarget.getAttribute('aria-disabled') !== 'true') {
         zoomToFeature(feature).catch((error) => logger.logError('Zoom failed:', error));
       }
     },
@@ -947,6 +963,7 @@ function DataTable({
             tooltipPlacement="top"
             // Function returns void promise instead of void, other work arounds led to more eslint issues
             onClick={handleZoomClickWrapper}
+            aria-disabled={canZoom && zoomedRowKey === `${layerPath}|${feature.uid ?? feature.featureKey}` ? true : undefined}
             disabled={!canZoom}
           >
             <ZoomInSearchIcon />
@@ -971,7 +988,18 @@ function DataTable({
 
       return featureInfo;
     });
-  }, [memoFilteredFeatures, mapId, containerType, t, isFeatureZoomable, handleZoomClickWrapper, handleDetailsClickWrapper, memoSxClasses]);
+  }, [
+    memoFilteredFeatures,
+    mapId,
+    layerPath,
+    zoomedRowKey,
+    containerType,
+    t,
+    isFeatureZoomable,
+    handleZoomClickWrapper,
+    handleDetailsClickWrapper,
+    memoSxClasses,
+  ]);
 
   // TODO: Cleanup - remove  dead code
   // TODO: The table is triggering many useless callback. With max-height of 5000px, it is slower to create but faster scroll.

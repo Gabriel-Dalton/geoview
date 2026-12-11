@@ -713,7 +713,7 @@ The first three columns of the data table are **Icon**, **Zoom** and **Details**
 In addition to scrolling data, it is possible to:
 
 - Access the detailed modal view for a feature by clicking the details icon <img src="{{assetsURL}}/img/guide/sidebar/details_30.svg" alt="An icon representing the Details function" />
-- Zoom the map view to the location of the feature corresponding to a given row (without zooming in closer than 1:10,000) by selecting the zoom icon <img src="{{assetsURL}}/img/guide/datatable/zoom.svg" alt="An icon representing the Zoom function" />
+- Zoom the map view to the location of the feature corresponding to a given row (without zooming in closer than 1:10,000) by selecting the zoom icon <img src="{{assetsURL}}/img/guide/datatable/zoom.svg" alt="An icon representing the Zoom function" />. After a successful zoom, that row’s button remains focusable and is unavailable while the map shows its fitted view.
 
 Click the action icon <img src="{{assetsURL}}/img/guide/datatable/column_action.svg" alt="An icon representing the Column action function" /> beside the column header to show the column action dropdown:
 
